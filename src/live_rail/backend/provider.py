@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Any
 
 from rail_svc import local_sync, remote_sync
-from rail_svc.db.session import init_db
+from rail_svc.db import init_db
 
 
 class BackendMode(str, Enum):

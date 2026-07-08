@@ -19,7 +19,7 @@ class TestCrudCallbackLogic:
     @pytest.fixture(autouse=True)
     def setup_provider(self):
         BackendProvider.reset()
-        with patch("rail_svc.db.session.init_db"):
+        with patch("rail_svc.db.init_db"):
             settings = BackendSettings(mode=BackendMode.LOCAL, db_url="sqlite+aiosqlite:///test.db")
             provider = BackendProvider.get()
             provider.configure(settings)
@@ -180,7 +180,7 @@ class TestEstimationPageLogic:
     @pytest.fixture(autouse=True)
     def setup_provider(self):
         BackendProvider.reset()
-        with patch("rail_svc.db.session.init_db"):
+        with patch("rail_svc.db.init_db"):
             settings = BackendSettings(mode=BackendMode.LOCAL, db_url="sqlite+aiosqlite:///test.db")
             provider = BackendProvider.get()
             provider.configure(settings)
@@ -251,7 +251,7 @@ class TestSettingsPageLogic:
 class TestHomePageLogic:
     """Test home page status display logic."""
 
-    @patch("rail_svc.db.session.init_db")
+    @patch("rail_svc.db.init_db")
     def test_connection_status_success(self, mock_init_db):
         BackendProvider.reset()
         settings = BackendSettings(mode=BackendMode.LOCAL)
@@ -266,7 +266,7 @@ class TestHomePageLogic:
             count = provider.algorithm.count_rows()
             assert count == 8
 
-    @patch("rail_svc.db.session.init_db")
+    @patch("rail_svc.db.init_db")
     def test_connection_status_error(self, mock_init_db):
         BackendProvider.reset()
         settings = BackendSettings(mode=BackendMode.LOCAL)

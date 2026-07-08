@@ -12,6 +12,10 @@ This file provides guidance to Claude Code when working with code in this reposi
 # Install in development mode
 pip install -e '.[dev]'
 
+# Run a setup profile (downloads data + populates DB)
+live-rail setup pzdc
+live-rail setup des_sn --skip-download
+
 # Run the dashboard (local DB)
 live-rail dashboard --backend local --db-url "sqlite+aiosqlite:///rail_svc.db"
 
@@ -44,7 +48,12 @@ src/live_rail/
 ├── backend/
 │   └── provider.py           # BackendProvider singleton — switches local_sync/remote_sync
 ├── cli/
-│   └── commands.py           # Click CLI with 'dashboard' command
+│   ├── commands.py           # Click CLI with 'dashboard' and 'setup' commands
+│   └── options.py            # Reusable Click option/argument partials
+├── setup/
+│   ├── _base.py              # SetupProfile ABC (download, load, run)
+│   ├── pzdc.py               # PZDC setup profile
+│   └── des_sn.py             # DES SN setup profile
 ├── wrappers/
 │   ├── object_wrapper.py     # ObjectWrapper, CatalogWrapper, MultiCatalogWrapper ABCs
 │   └── rail_svc_wrapper.py   # RailSvcLocal/RemoteCatalogWrapper implementations
@@ -70,6 +79,7 @@ src/live_rail/
 - **AG Grid tables**: Using `dash-ag-grid` with `cellClicked` for detail popups and FK lookups.
 - **Wrapper caching**: Visualizer pages cache `RailSvcLocalCatalogWrapper` instances per dataset_id to avoid re-initialization on every callback.
 - **Dash Pages**: Multi-page app with `use_pages=True`. Pages auto-register via `dash.register_page()` at module import time.
+- **Setup profiles** (`setup/`): Pluggable `SetupProfile` subclasses for downloading data and populating the DB. Run via `live-rail setup <profile>`.
 
 ## Configuration
 
@@ -77,6 +87,16 @@ src/live_rail/
 - `--db-url` — SQLite URL for local mode (default: `sqlite+aiosqlite:///rail_svc.db`)
 - `--server-url` — FastAPI server URL for remote mode
 - `--catalog-yaml` — RAIL catalog YAML config (default: `nb/sandbox_catalogs.yaml`)
+
+## rail_svc Dependency
+
+This project depends on `pz-rail-svc[all]` (the `rail_svc` Python package). Key import patterns:
+
+- `from rail_svc import local_sync, remote_sync, models` — main entry points
+- `from rail_svc.db import init_db` — database initialization (re-exported from `macon.db.session`)
+- `from rail_svc import db` — SQLAlchemy table classes (Algorithm, Band, etc.)
+
+The `rail_svc` package uses `macon` as its framework layer. Session management (`init_db`, `get_session`, `close_db`) lives in `rail_svc.db` (not `rail_svc.db.session`, which no longer exists).
 
 ## Testing
 
